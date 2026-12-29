@@ -32,6 +32,8 @@
     "setup:env": "node --experimental-import-meta-resolve scripts/setup.js",
     "test": "kcd-scripts test",
     "test:jest": "kcd-scripts test",
+    "test:browser": "vitest run",
+    "test:browser:watch": "vitest",
     "test:toolbox": "NODE_OPTIONS='--experimental-vm-modules --experimental-modules --experimental-import-meta-resolve' node scripts/test.js",
     "test:debug": "kcd-scripts --inspect-brk test --runInBand",
     "test:update": "npm test -- --updateSnapshot --coverage",
@@ -49,6 +51,7 @@
     "@types/jest-in-case": "^1.0.3",
     "@types/react": "^18.0.25",
     "@types/sinonjs__fake-timers": "^8.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
     "css.escape": "^1.5.1",
     "esbuild": "^0.19.10",
     "esbuild-plugin-globals": "^0.2.0",
@@ -66,11 +69,14 @@
     "jest-serializer-ansi": "^1.0.3",
     "jsdom": "^20.0.3",
     "kcd-scripts": "^12.1.0",
+    "playwright": "^1.66.1",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "shared-scripts": "^1.5.1",
     "ts-node": "^10.9.1",
-    "typescript": "^4.9.3"
+    "typescript": "^4.9.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
   },
   "peerDependencies": {
     "@testing-library/dom": ">=7.21.4"

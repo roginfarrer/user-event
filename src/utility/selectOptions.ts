@@ -1,5 +1,11 @@
 import {getConfig} from '@testing-library/dom'
-import {hasPointerEvents, isDisabled, isElementType, wait} from '../utils'
+import {
+  hasPointerEvents,
+  isDisabled,
+  isElementType,
+  querySelectorAllDeep,
+  wait,
+} from '../utils'
 import {type Instance} from '../setup'
 import {focusElement} from '../event'
 
@@ -32,9 +38,8 @@ async function selectOptionsBase(
     )
   }
   const valArray = Array.isArray(values) ? values : [values]
-  const allOptions = Array.from(
-    select.querySelectorAll('option, [role="option"]'),
-  )
+  // The options of a custom listbox might be rendered in its shadow tree.
+  const allOptions = querySelectorAllDeep(select, 'option, [role="option"]')
   const selectedOptions = valArray
     .map(val => {
       if (typeof val !== 'string' && allOptions.includes(val)) {
@@ -49,7 +54,7 @@ async function selectOptionsBase(
           return matchingOption
         } else {
           throw getConfig().getElementError(
-            `Value "${String(val as string)}" not found in options`,
+            `Value "${String(val)}" not found in options`,
             select,
           )
         }

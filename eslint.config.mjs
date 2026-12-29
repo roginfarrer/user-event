@@ -8,6 +8,7 @@ export default [
   {
     ignores: [
       'testenv/',
+      'vitest.config.mts',
     ],
   },
   {

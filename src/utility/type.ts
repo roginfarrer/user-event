@@ -2,6 +2,7 @@ import {type Instance} from '../setup'
 import {releaseAllKeys} from '../keyboard'
 import {setSelectionRange} from '../event/selection'
 import {type Options} from '../options'
+import {getContainingShadowRoots} from '../utils'
 
 export interface typeOptions {
   skipClick?: Options['skipClick']
@@ -24,6 +25,9 @@ export async function type(
   // TODO: properly type guard
   // we use this workaround for now to prevent changing behavior
   if ((element as {disabled?: boolean}).disabled) return
+
+  // Closed shadow trees are only known after we stumble upon an element inside of them.
+  getContainingShadowRoots(element)
 
   if (!skipClick) {
     await this.click(element)

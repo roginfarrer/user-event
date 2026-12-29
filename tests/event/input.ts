@@ -357,3 +357,19 @@ test.each([
     // expect(element.validity).toHaveProperty('badInput', expectedValue === null)
   },
 )
+
+test('keep selection that is changed per `beforeinput` handler on contenteditable', () => {
+  const {element} = render(`<div contenteditable="true">foo bar</div>`, {
+    selection: {focusNode: './/text()', focusOffset: 3},
+  })
+  const text = element.firstChild as Text
+  element.addEventListener('beforeinput', () => {
+    document.getSelection()?.setBaseAndExtent(text, 0, text, 0)
+  })
+
+  input(setupInstance(), element, 'X')
+
+  expect(element).toHaveTextContent('fooX bar')
+  expect(document.getSelection()).toHaveProperty('focusNode', text)
+  expect(document.getSelection()).toHaveProperty('focusOffset', 0)
+})

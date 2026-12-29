@@ -1,4 +1,5 @@
 import {addListeners, EventHandlers} from './listeners'
+import {attachDeclarativeShadowRoots} from './shadow'
 import userEvent from '#src'
 import {Options} from '#src/options'
 import {FOCUSABLE_SELECTOR} from '#src/utils'
@@ -23,6 +24,7 @@ export function render<Elements extends Element | Element[] = HTMLElement>(
 ) {
   const div = document.createElement('div')
   div.innerHTML = ui.trim()
+  attachDeclarativeShadowRoots(div)
   document.body.append(div)
 
   if (typeof focus === 'string') {
@@ -57,9 +59,9 @@ export function render<Elements extends Element | Element[] = HTMLElement>(
   type ElementsArray = Elements extends Array<Element> ? Elements : [Elements]
   // The HTMLCollection in lib.d.ts does not allow array access
   type ElementsCollection = HTMLCollection &
-    ElementsArray & {
-      item<N extends number>(i: N): ElementsArray[N]
-    }
+      ElementsArray & {
+        item<N extends number>(i: N): ElementsArray[N]
+      }
 
   return {
     element: div.firstChild as ElementsArray[0],

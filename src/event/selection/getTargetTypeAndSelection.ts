@@ -1,5 +1,6 @@
 import {getUISelection} from '../../document'
 import {getContentEditable, hasOwnSelection} from '../../utils'
+import {getSelectionBoundaries} from './getSelectionBoundaries'
 
 /**
  * Determine which selection logic and selection ranges to consider.
@@ -15,17 +16,21 @@ export function getTargetTypeAndSelection(node: Node) {
   }
 
   const selection = element?.ownerDocument.getSelection()
+  const boundaries = selection
+    ? getSelectionBoundaries(selection, node)
+    : undefined
 
   // It is possible to extend a single-range selection into a contenteditable.
   // This results in the range acting like a range outside of contenteditable.
   const isCE =
     getContentEditable(node) &&
-    selection?.anchorNode &&
-    getContentEditable(selection.anchorNode)
+    boundaries?.anchorNode &&
+    getContentEditable(boundaries.anchorNode)
 
   return {
     type: isCE ? 'contenteditable' : 'default',
     selection,
+    boundaries,
   } as const
 }
 

@@ -1,6 +1,7 @@
 import {getUISelection, getUIValue} from '../../document'
 import {hasOwnSelection} from '../../utils'
 import {getContentEditable} from '../../utils/edit/isContentEditable'
+import {getSelectionBoundaries} from './getSelectionBoundaries'
 import {setSelection} from './setSelection'
 
 /**
@@ -33,11 +34,12 @@ export function isAllSelected(target: Element): boolean {
 
   const focusNode = getContentEditable(target) ?? target.ownerDocument.body
   const selection = target.ownerDocument.getSelection()
+  const boundaries = selection && getSelectionBoundaries(selection, target)
 
   return (
-    selection?.anchorNode === focusNode &&
-    selection.focusNode === focusNode &&
-    selection.anchorOffset === 0 &&
-    selection.focusOffset === focusNode.childNodes.length
+    boundaries?.anchorNode === focusNode &&
+    boundaries.focusNode === focusNode &&
+    boundaries.anchorOffset === 0 &&
+    boundaries.focusOffset === focusNode.childNodes.length
   )
 }
