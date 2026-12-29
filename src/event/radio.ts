@@ -1,5 +1,5 @@
 import {type Instance} from '../setup'
-import {isDisabled} from '../utils'
+import {getRadioGroup, isDisabled} from '../utils'
 import {focusElement} from './focus'
 
 export function walkRadio(
@@ -7,14 +7,13 @@ export function walkRadio(
   el: HTMLInputElement & {type: 'radio'},
   direction: -1 | 1,
 ) {
-  // Compare names directly instead of building a selector:
-  // `CSS.escape` is not available in every environment (e.g. jsdom before v30).
-  const group = Array.from(
-    el.ownerDocument.querySelectorAll<HTMLInputElement & {type: 'radio'}>(
-      'input[type="radio"]',
-    ),
-  ).filter(e => e.name === el.name)
-  for (let i = group.findIndex(e => e === el) + direction; ; i += direction) {
+  const group = getRadioGroup(el)
+  const start = group.indexOf(el)
+  if (start < 0) {
+    return
+  }
+
+  for (let i = start + direction; ; i += direction) {
     if (!group[i]) {
       i = direction > 0 ? 0 : group.length - 1
     }

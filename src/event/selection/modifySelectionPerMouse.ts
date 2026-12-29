@@ -1,6 +1,7 @@
 import {setUISelection} from '../../document'
 import {type SelectionRange} from '.'
 import {resolveCaretPosition} from './resolveCaretPosition'
+import {setDocumentSelectionRange} from './setDocumentSelectionRange'
 
 export function modifySelectionPerMouseMove(
   selectionRange: Range | SelectionRange,
@@ -40,6 +41,20 @@ export function modifySelectionPerMouseMove(
   } else {
     const range = selectionRange.cloneRange()
 
+    // The pointer might be dragged across a shadow boundary.
+    // A `Range` can not span multiple trees, but the selection can.
+    if (selectionFocus.node.getRootNode() !== range.startContainer.getRootNode()) {
+      document
+        .getSelection()
+        ?.setBaseAndExtent(
+          range.startContainer,
+          range.startOffset,
+          selectionFocus.node,
+          selectionFocus.offset,
+        )
+      return
+    }
+
     const cmp = range.comparePoint(selectionFocus.node, selectionFocus.offset)
     if (cmp < 0) {
       range.setStart(selectionFocus.node, selectionFocus.offset)
@@ -47,8 +62,6 @@ export function modifySelectionPerMouseMove(
       range.setEnd(selectionFocus.node, selectionFocus.offset)
     }
 
-    const selection = document.getSelection()
-    selection?.removeAllRanges()
-    selection?.addRange(range.cloneRange())
+    setDocumentSelectionRange(document, range)
   }
 }

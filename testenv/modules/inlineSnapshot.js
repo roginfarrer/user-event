@@ -67,7 +67,7 @@ function matchError(didThrow, actual, expected) {
   )
 
   return {
-    pass: this.isNot === !didThrow && normalizedActual === normalizedExpected,
+    pass: Boolean(this.isNot) === !didThrow && normalizedActual === normalizedExpected,
     message: () =>
       [
         this.utils.matcherHint(

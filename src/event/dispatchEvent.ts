@@ -4,6 +4,7 @@ import {behavior, BehaviorPlugin} from './behavior'
 import {wrapEvent} from './wrapEvent'
 import {isKeyboardEvent, isMouseEvent} from './eventMap'
 import {createEvent} from './createEvent'
+import {getContainingShadowRoots} from '../utils'
 
 export function dispatchUIEvent<K extends EventType>(
   this: Instance,
@@ -30,6 +31,9 @@ export function dispatchEvent(
   event: Event,
   preventDefault: boolean = false,
 ) {
+  // Closed shadow trees are only known after we stumble upon an element inside of them.
+  getContainingShadowRoots(target)
+
   const type = event.type as EventType
   const behaviorImplementation = preventDefault
     ? () => {}

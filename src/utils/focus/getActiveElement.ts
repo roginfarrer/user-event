@@ -1,18 +1,20 @@
 import {isDisabled} from '../misc/isDisabled'
 import {isElementType} from '../misc/isElementType'
+import {getShadowRoot} from '../misc/shadow'
 
 export function getActiveElement(
   document: Document | ShadowRoot,
 ): Element | null {
   const activeElement = document.activeElement
 
-  if (activeElement?.shadowRoot) {
-    const activeElementInShadowTree = getActiveElement(activeElement.shadowRoot)
+  const shadowRoot = activeElement && getShadowRoot(activeElement)
+  if (shadowRoot) {
+    const activeElementInShadowTree = getActiveElement(shadowRoot)
     if (activeElementInShadowTree) {
       return activeElementInShadowTree
     }
   } else if (activeElement && isElementType(activeElement, 'iframe')) {
-    const contentDocument = (activeElement as HTMLIFrameElement).contentDocument
+    const contentDocument = (activeElement).contentDocument
     if (contentDocument) {
       return getActiveElement(contentDocument)
     }

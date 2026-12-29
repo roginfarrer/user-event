@@ -1,4 +1,5 @@
 import {getContentEditable, hasOwnSelection} from '../../utils'
+import {getSelectionBoundaries} from './getSelectionBoundaries'
 
 // The browser implementation seems to have changed.
 // When focus is inside <input type="text"/>,
@@ -11,9 +12,12 @@ import {getContentEditable, hasOwnSelection} from '../../utils'
  */
 export function updateSelectionOnFocus(element: Element) {
   const selection = element.ownerDocument.getSelection()
+  const {focusNode, isCollapsed} = selection
+    ? getSelectionBoundaries(selection, element)
+    : ({} as Partial<ReturnType<typeof getSelectionBoundaries>>)
 
   /* istanbul ignore if */
-  if (!selection?.focusNode) {
+  if (!selection || !focusNode) {
     return
   }
 
@@ -25,9 +29,9 @@ export function updateSelectionOnFocus(element: Element) {
   //  2.a) at the start of the first child if it is a text node
   //  2.b) at the start of the contenteditable.
   if (hasOwnSelection(element)) {
-    const contenteditable = getContentEditable(selection.focusNode)
+    const contenteditable = getContentEditable(focusNode)
     if (contenteditable) {
-      if (!selection.isCollapsed) {
+      if (!isCollapsed) {
         const focusNode =
           contenteditable.firstChild?.nodeType === 3
             ? contenteditable.firstChild

@@ -3,6 +3,7 @@ import {type Instance} from '../../setup'
 import {getWindow} from '../misc/getWindow'
 import {isElementType} from '../misc/isElementType'
 import {ApiLevel, getLevelRef} from '../misc/level'
+import {getFlatTreeParent} from '../misc/shadow'
 
 export function hasPointerEvents(
   instance: Instance,
@@ -12,17 +13,17 @@ export function hasPointerEvents(
 }
 
 function closestPointerEventsDeclaration(element: Element):
-  | {
-    pointerEvents: string
-    tree: Element[]
-  }
-  | undefined {
+    | {
+      pointerEvents: string
+      tree: Element[]
+    } |
+    undefined {
   const window = getWindow(element)
 
   for (
     let el: Element | null = element, tree: Element[] = [];
     el?.ownerDocument;
-    el = el.parentElement
+    el = getFlatTreeParent(el)
   ) {
     tree.push(el)
     const pointerEvents = window.getComputedStyle(el).pointerEvents
@@ -51,17 +52,17 @@ function checkPointerEvents(instance: Instance, element: Element) {
   const needsCheck =
     instance.config.pointerEventsCheck !== PointerEventsCheckLevel.Never as number &&
     (!lastCheck ||
-      (hasBitFlag(
-        instance.config.pointerEventsCheck,
-        PointerEventsCheckLevel.EachApiCall,
-      ) &&
-      lastCheck[ApiLevel.Call] !== getLevelRef(instance, ApiLevel.Call)) ||
-      (hasBitFlag(
-        instance.config.pointerEventsCheck,
-        PointerEventsCheckLevel.EachTrigger,
-      ) &&
-      lastCheck[ApiLevel.Trigger] !==
-      getLevelRef(instance, ApiLevel.Trigger)))
+        (hasBitFlag(
+          instance.config.pointerEventsCheck,
+          PointerEventsCheckLevel.EachApiCall,
+        ) &&
+        lastCheck[ApiLevel.Call] !== getLevelRef(instance, ApiLevel.Call)) ||
+        (hasBitFlag(
+          instance.config.pointerEventsCheck,
+          PointerEventsCheckLevel.EachTrigger,
+        ) &&
+        lastCheck[ApiLevel.Trigger] !==
+        getLevelRef(instance, ApiLevel.Trigger)))
 
   if (!needsCheck) {
     return lastCheck?.result
@@ -121,7 +122,7 @@ function printTree(tree: Element[]) {
 function getLabelDescr(element: Element) {
   let label: string | undefined | null
   if (element.hasAttribute('aria-label')) {
-    label = element.getAttribute('aria-label') as string
+    label = element.getAttribute('aria-label')
   } else if (element.hasAttribute('aria-labelledby')) {
     label = element.ownerDocument
       .getElementById(element.getAttribute('aria-labelledby') as string)

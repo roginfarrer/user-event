@@ -1,5 +1,6 @@
 import {getUISelection} from '../../document'
 import {getNextCursorPosition, hasOwnSelection} from '../../utils'
+import {getSelectionBoundaries} from './getSelectionBoundaries'
 import {setSelection} from './setSelection'
 
 /**
@@ -22,15 +23,18 @@ export function moveSelection(node: Element, direction: -1 | 1) {
     })
   } else {
     const selection = node.ownerDocument.getSelection()
+    const {focusNode, focusOffset, isCollapsed} = selection
+      ? getSelectionBoundaries(selection, node)
+      : ({} as Partial<ReturnType<typeof getSelectionBoundaries>>)
 
-    if (!selection?.focusNode) {
+    if (!selection || !focusNode) {
       return
     }
 
-    if (selection.isCollapsed) {
+    if (isCollapsed) {
       const nextPosition = getNextCursorPosition(
-        selection.focusNode,
-        selection.focusOffset,
+        focusNode,
+        focusOffset as number,
         direction,
       )
       if (nextPosition) {

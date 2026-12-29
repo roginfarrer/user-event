@@ -40,6 +40,22 @@ Please make sure to run the tests before you commit your changes. You can run
 `npm run test:update` which will update any snapshots that need updating. Make
 sure to include those changes (if they exist) in your commit.
 
+### Running the tests in a browser
+
+`npm test` runs the tests in jsdom. The same test files can be run in real
+browsers with [Vitest browser mode](https://vitest.dev/guide/browser/):
+
+```sh
+npx playwright install chromium firefox webkit # once
+npm run test:browser
+VITEST_BROWSERS=chromium,firefox,webkit npm run test:browser
+```
+
+Behavior that jsdom does not implement - like `delegatesFocus` or a document
+selection inside of a shadow tree - can only be tested there. Declare these
+tests per `testInBrowser()` from `#testHelpers`. Tests that are known to fail in
+a browser are listed in `testenv/vitest.known-issues.ts`.
+
 ## Help needed
 
 Please checkout the [the open issues][issues]

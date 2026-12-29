@@ -2,6 +2,7 @@ import {getUIValue, setUISelection} from '../../document'
 import {hasNoSelection, hasOwnSelection} from '../../utils'
 import {type SelectionRange} from '.'
 import {resolveCaretPosition} from './resolveCaretPosition'
+import {setDocumentSelectionRange} from './setDocumentSelectionRange'
 
 export function setSelectionPerMouseDown({
   document,
@@ -68,9 +69,7 @@ export function setSelectionPerMouseDown({
       throw new Error('The given offset is out of bounds.')
     }
 
-    const selection = document.getSelection()
-    selection?.removeAllRanges()
-    selection?.addRange(range.cloneRange())
+    setDocumentSelectionRange(document, range)
 
     return range
   }
@@ -94,8 +93,8 @@ function getTextRange(
       pos === undefined
         ? pos
         : pos +
-          (text.substr(pos).match(/^(\w+|\s+|\W)?/) as RegExpMatchArray)[0]
-            .length,
+            (text.substr(pos).match(/^(\w+|\s+|\W)?/) as RegExpMatchArray)[0]
+              .length,
     ]
   }
 
@@ -106,6 +105,6 @@ function getTextRange(
     pos === undefined
       ? pos
       : pos +
-        (text.substr(pos).match(/^[^\r\n]*/) as RegExpMatchArray)[0].length,
+          (text.substr(pos).match(/^[^\r\n]*/) as RegExpMatchArray)[0].length,
   ]
 }

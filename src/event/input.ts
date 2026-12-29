@@ -12,6 +12,7 @@ import {
   getMaxLength,
   getNextCursorPosition,
   isElementType,
+  isShadowRoot,
   isValidDateOrTimeValue,
   supportsMaxLength,
 } from '../utils'
@@ -111,6 +112,22 @@ function editContenteditable(
   }
 
   if (del || data) {
+    // The range of a selection in a shadow tree is not the live range of the selection.
+    // In the light tree the selection is left alone, as it might have been changed by an event handler.
+    const selection = element.ownerDocument.getSelection()
+    if (
+      selection &&
+      isShadowRoot(inputRange.startContainer.getRootNode()) &&
+      !(selection.rangeCount && selection.getRangeAt(0) === inputRange)
+    ) {
+      selection.setBaseAndExtent(
+        inputRange.startContainer,
+        inputRange.startOffset,
+        inputRange.endContainer,
+        inputRange.endOffset,
+      )
+    }
+
     instance.dispatchUIEvent(element, 'input', {inputType})
   }
 }

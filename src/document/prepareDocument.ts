@@ -1,5 +1,5 @@
 import {dispatchDOMEvent} from '../event'
-import {getActiveElement, isElementType} from '../utils'
+import {getActiveElement, isElementType, onClosedShadowRoot} from '../utils'
 import {
   prepareRangeTextInterceptor,
   prepareSelectionInterceptor,
@@ -16,11 +16,20 @@ declare global {
 }
 
 export function prepareDocument(document: Document) {
-  if (document[isPrepared]) {
+  prepareTree(document)
+}
+
+// The events in a closed shadow tree are retargeted to the shadow host,
+// so that the listeners on the document can not prepare the elements in that tree.
+// We prepare these trees when we learn about them.
+onClosedShadowRoot(shadowRoot => prepareTree(shadowRoot))
+
+function prepareTree(root: Document | ShadowRoot) {
+  if (root[isPrepared]) {
     return
   }
 
-  document.addEventListener(
+  root.addEventListener(
     'focus',
     e => {
       // Focus on elements in a shadow tree is retargeted to the shadow host.
@@ -36,13 +45,13 @@ export function prepareDocument(document: Document) {
 
   // Our test environment defaults to `document.body` as `activeElement`.
   // In other environments this might be `null` when preparing.
-  const activeElement = getActiveElement(document)
+  const activeElement = getActiveElement(root)
   // istanbul ignore else
   if (activeElement) {
     prepareElement(activeElement)
   }
 
-  document.addEventListener(
+  root.addEventListener(
     'blur',
     e => {
       const el = (e.composedPath()[0] ?? e.target) as HTMLInputElement
@@ -60,7 +69,7 @@ export function prepareDocument(document: Document) {
     },
   )
 
-  document[isPrepared] = isPrepared
+  root[isPrepared] = isPrepared
 }
 
 function prepareElement(el: Element) {
